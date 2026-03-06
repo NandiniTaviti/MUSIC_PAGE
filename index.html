@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>PAGE</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body{
+background: linear-gradient(135deg,#1f2937,#111827);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+color:#111;
+}
+
+.container{
+background:#ffffff;
+width:440px;
+padding:30px;
+border-radius:12px;
+box-shadow:0 15px 40px rgba(0,0,0,0.25);
+}
+
+h1{
+font-size:24px;
+font-weight:600;
+text-align:center;
+margin-bottom:8px;
+color:#111827;
+}
+
+.now-playing{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:12px;
+font-size:13px;
+color:#000000;
+margin-bottom:20px;
+padding:8px;
+background:#f9fafb;
+border-radius:6px;
+border:1px solid #e5e7eb;
+}
+
+.now-playing button{
+background:#c1cde6;
+color:#4d7ce2;
+border:none;
+padding:6px 10px;
+border-radius:4px;
+font-size:14px;
+cursor:pointer;
+}
+
+.now-playing button:hover{
+background:#4d7ce2;
+color:#c1cde6;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+}
+
+button{
+padding:8px 6px;
+border:1px solid #e5e7eb;
+background:#ffffff;
+border-radius:6px;
+cursor:pointer;
+font-size:12px;
+font-weight:500;
+transition:all 0.2s ease;
+}
+
+button:hover{
+background:#c1cde6;
+color:rgb(0, 0, 0);
+border-color:#4d7ce2;
+transform:translateY(-1px);
+}
+
+button:active{
+transform:scale(0.97);
+}
+
+@keyframes blink {
+0% {opacity:1;}
+50% {opacity:0.4;}
+100% {opacity:1;}
+}
+
+.playing{
+background:#c1cde6 !important;
+color:rgb(0, 0, 0) !important;
+animation:blink 1s infinite;
+border-color:#4d7ce2;
+}
+
+#searchBar{
+width:100%;
+padding:10px;
+margin:12px 0 10px 0;
+border-radius:6px;
+border:1px solid #e5e7eb;
+font-size:14px;
+outline:none;
+}
+
+#searchBar:focus{
+border-color:#4d7ce2;
+}
+
+#filter{
+width:100%;
+padding:8px;
+margin-bottom:15px;
+border-radius:6px;
+border:1px solid #e5e7eb;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Music Player</h1>
+
+<input 
+type="text" 
+id="searchBar" 
+placeholder="Search songs..." 
+onkeyup="searchSongs()"/>
+
+<select id="filter" onchange="filterSongs()">
+<option value="all">All Songs</option>
+<option value="hindi">Hindi</option>
+<option value="english">English</option>
+</select>
+
+<div class="now-playing">
+<button onclick="prevSong()">⏮</button>
+<button onclick="togglePlay()" id="playPause">⏸</button>
+<span id="nowPlaying">Now Playing: None</span>
+<button onclick="nextSong()">⏭</button>
+</div>
+
+<!-- SONG GRID -->
+
+<div class="grid">
+
+<!-- Hindi -->
+<button data-lang="hindi" onclick="playSong('nwXAkF8OFCc','Kashish',this)">Kashish</button>
+<button data-lang="hindi" onclick="playSong('ElZfdU54Cp8','Apna Bana Le',this)">Apna Bana Le</button>
+<button data-lang="hindi" onclick="playSong('gvyUuxdRdR4','Raataan Lambiyan',this)">Raataan Lambiyan</button>
+<button data-lang="hindi" onclick="playSong('SAcpESN_Fk4','Dil Diyan Gallan',this)">Dil Diyan</button>
+<button data-lang="hindi" onclick="playSong('qoq8B8ThgEM','Tujh Mein Rab Dikhta Hai',this)">Tujh Mein</button>
+<button data-lang="hindi" onclick="playSong('k4yXQkG2s1E','Kalacheshma',this)">Kalachashma</button>
+
+<!-- English -->
+<button data-lang="english" onclick="playSong('S_KUxsFPpp8','Soulmate',this)">Soulmate</button>
+<button data-lang="english" onclick="playSong('60ItHLz5WEA','Faded',this)">Faded</button>
+<button data-lang="english" onclick="playSong('8UVNT4wvIGY','Someone Like You',this)">Someone Like You</button>
+<button data-lang="english" onclick="playSong('MBdVXkSdhwU','Permission to Dance',this)">Permission to Dance</button>
+<button data-lang="english" onclick="playSong('kTlv5_Bs8aw','MIC Drop',this)">MIC Drop</button>
+<button data-lang="english" onclick="playSong('7C2z4GqqS5E','Fake Love',this)">Fake Love</button>
+<button data-lang="english" onclick="playSong('pBuZEGYXA6E','DNA',this)">DNA</button>
+<button data-lang="english" onclick="playSong('WzQBAc8i73E','Cold',this)">Cold</button>
+
+</div>
+
+<div id="player" style="display:none;"></div>
+
+<script>
+
+let songs=[]
+let currentSongIndex=-1
+let player
+
+var tag=document.createElement("script")
+tag.src="https://www.youtube.com/iframe_api"
+document.body.appendChild(tag)
+
+function onYouTubeIframeAPIReady(){
+player=new YT.Player("player",{
+height:"0",
+width:"0",
+videoId:"",
+playerVars:{autoplay:1}
+})
+}
+
+function playSong(id,name,btn){
+
+songs = Array.from(document.querySelectorAll(".grid button"))
+
+currentSongIndex = songs.indexOf(btn)
+
+player.loadVideoById(id)
+
+document.getElementById("nowPlaying").innerText="Now Playing: "+name
+
+document.getElementById("playPause").innerText="⏸";
+isPlaying=true;
+
+document.querySelectorAll(".grid button").forEach(b=>{
+b.classList.remove("playing")
+})
+
+btn.classList.add("playing")
+
+}
+
+function nextSong(){
+
+if(currentSongIndex < songs.length-1){
+currentSongIndex++
+songs[currentSongIndex].click()
+}
+
+}
+
+function prevSong(){
+
+if(currentSongIndex > 0){
+currentSongIndex--
+songs[currentSongIndex].click()
+}
+
+}
+
+function searchSongs(){
+
+let input=document.getElementById("searchBar").value.toLowerCase()
+let buttons=document.querySelectorAll(".grid button")
+
+buttons.forEach(button=>{
+
+let songName=button.innerText.toLowerCase()
+
+if(songName.includes(input)){
+button.style.display="block"
+}else{
+button.style.display="none"
+}
+
+})
+
+}
+
+function filterSongs(){
+
+let selected=document.getElementById("filter").value
+let buttons=document.querySelectorAll(".grid button")
+
+buttons.forEach(button=>{
+
+let lang=button.getAttribute("data-lang")
+
+if(selected==="all" || lang===selected){
+button.style.display="block"
+}else{
+button.style.display="none"
+}
+
+})
+
+}
+
+
+let isPlaying = true;
+
+function togglePlay(){
+
+if(!player) return;
+
+if(isPlaying){
+player.pauseVideo();
+document.getElementById("playPause").innerText="▶";
+}else{
+player.playVideo();
+document.getElementById("playPause").innerText="⏸";
+}
+
+isPlaying = !isPlaying;
+
+}
+
+</script>
+
+</body>
+</html>
